@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Paper Trade Terminal — Virtual Trading Simulator (INR)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Top Market & Mode Banner -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">PT</div>
+      <div>
+        <div class="brand-title">NSE Paper Trade <span class="badge-mode">SIMULATOR · ₹0 RISK</span></div>
+        <div class="brand-sub" id="dataTimestamp">Loading NSE feed…</div>
+      </div>
+    </div>
+
+    <div class="topbar-tickers" id="topbarTickers">
+      <div class="mini-tick">
+        <span class="tick-lbl">NIFTYBEES</span>
+        <span class="tick-val mono" id="topNifty">—</span>
+        <span class="tick-chg mono" id="topNiftyChg">—</span>
+      </div>
+      <div class="mini-tick">
+        <span class="tick-lbl">GOLDBEES</span>
+        <span class="tick-val mono" id="topGold">—</span>
+        <span class="tick-chg mono" id="topGoldChg">—</span>
+      </div>
+      <div class="mini-tick">
+        <span class="tick-lbl">REGIME</span>
+        <span class="pill" id="topRegime">—</span>
+      </div>
+      <div class="mini-tick">
+        <span class="tick-lbl">DUAL-ETF SIGNAL</span>
+        <span class="pill pill-accent" id="topSignal">—</span>
+      </div>
+    </div>
+
+    <div class="topbar-clock">
+      <div class="mono" id="istClock">--:--:-- IST</div>
+      <div class="clock-sub" id="marketStatus">NSE Session</div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab active" data-tab="terminal">Terminal &amp; Chart</button>
+    <button class="tab" data-tab="portfolio">Portfolio &amp; Ledger <span class="tab-count" id="posCount">0</span></button>
+    <button class="tab" data-tab="screener">Signals &amp; Screener</button>
+    <button class="tab" data-tab="backtest">5-Yr Backtest &amp; Cost Lab</button>
+    <button class="tab" data-tab="guide">How We Trade</button>
+  </nav>
+
+  <main class="container">
+    <!-- Persistent Account KPI Strip -->
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Equity (INR)</div>
+        <div class="kpi-value mono" id="kpiEquity">₹50,000.00</div>
+        <div class="kpi-sub mono" id="kpiReturn">+0.00% vs start</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Available Cash</div>
+        <div class="kpi-value mono" id="kpiCash">₹50,000.00</div>
+        <div class="kpi-sub" id="kpiCashPct">100% uninvested</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Holdings Value</div>
+        <div class="kpi-value mono" id="kpiHoldings">₹0.00</div>
+        <div class="kpi-sub mono" id="kpiUnreal">Unrealized: ₹0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Realized Net P&amp;L</div>
+        <div class="kpi-value mono" id="kpiRealized">₹0.00</div>
+        <div class="kpi-sub mono" id="kpiCosts">Total Taxes/DP/Slip: ₹0.00</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: TERMINAL & ORDER TICKET -->
+    <section class="tab-panel active" id="tab-terminal">
+      <div class="terminal-grid">
+        <!-- Left: Watchlist -->
+        <aside class="card watchlist-card">
+          <div class="card-head">
+            <h3>NSE Watchlist</h3>
+            <input type="text" id="watchSearch" class="input-sm" placeholder="Filter ticker…" />
+          </div>
+          <div class="watchlist" id="watchlist"></div>
+        </aside>
+
+        <!-- Center: Chart & Metrics -->
+        <div class="card chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="sym-row">
+                <h2 id="chartSymbol">NIFTYBEES.NS</h2>
+                <span class="sector-tag" id="chartSector">Index ETF</span>
+                <span class="pill pill-sm" id="chartQualBadge">ETF</span>
+              </div>
+              <div class="price-row">
+                <span class="big-price mono" id="chartPrice">₹—</span>
+                <span class="price-chg mono" id="chartDayChg">—</span>
+              </div>
+            </div>
+            <div class="chart-stats">
+              <div><span class="stat-l">1M</span><span class="stat-v mono" id="st1m">—</span></div>
+              <div><span class="stat-l">3M</span><span class="stat-v mono" id="st3m">—</span></div>
+              <div><span class="stat-l">6M</span><span class="stat-v mono" id="st6m">—</span></div>
+              <div><span class="stat-l">RSI(14)</span><span class="stat-v mono" id="stRsi">—</span></div>
+              <div><span class="stat-l">Ann. Vol</span><span class="stat-v mono" id="stVol">—</span></div>
+              <div><span class="stat-l">Score</span><span class="stat-v mono" id="stScore">—</span></div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="priceChart"></canvas>
+          </div>
+          <div class="chart-legend-note">
+            Real NSE daily adjusted closes (last 120 sessions via <code>yfinance</code>) · Dashed line = <strong>SMA(100)</strong> trend filter.
+          </div>
+        </div>
+
+        <!-- Right: Order Ticket -->
+        <aside class="card ticket-card">
+          <div class="card-head">
+            <h3>Virtual Order Ticket</h3>
+            <span class="tag-cnc">CNC · DELIVERY</span>
+          </div>
+
+          <div class="side-toggle">
+            <button class="side-btn buy active" id="btnSideBuy">BUY</button>
+            <button class="side-btn sell" id="btnSideSell">SELL</button>
+          </div>
+
+          <div class="form-group">
+            <label>Symbol</label>
+            <input type="text" id="ordSymbol" class="input mono" readonly />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity (Shares)</label>
+              <input type="number" id="ordQty" class="input mono" min="1" step="1" value="10" />
+            </div>
+            <div class="form-group">
+              <label>LTP (Market Est.)</label>
+              <input type="text" id="ordPrice" class="input mono" readonly />
+            </div>
+          </div>
+
+          <div class="quick-qty">
+            <button class="q-btn" data-pct="0.10">10% Eq</button>
+            <button class="q-btn" data-pct="0.20">20% Eq</button>
+            <button class="q-btn" data-pct="0.25">25% Cap</button>
+            <button class="q-btn" data-pct="max">Max Pos</button>
+          </div>
+
+          <div class="form-group" id="stopGroup">
+            <label>Stop-Loss Price (₹) <span class="opt">(recommended)</span></label>
+            <input type="number" id="ordStop" class="input mono" step="0.05" placeholder="e.g. 270" />
+          </div>
+
+          <label class="checkbox-row" id="overrideRow">
+            <input type="checkbox" id="ordOverride" />
+            <span>Override 25% single-stock cap (for broad ETFs)</span>
+          </label>
+
+          <!-- Live 2026 Indian Tax & DP Preview -->
+          <div class="cost-box">
+            <div class="cost-title">2026 NSE Cost &amp; Risk Preview</div>
+            <div class="cost-row"><span>Order Value</span><span class="mono" id="pvVal">₹0.00</span></div>
+            <div class="cost-row"><span>STT (0.1%)</span><span class="mono" id="pvStt">₹0.00</span></div>
+            <div class="cost-row"><span id="pvStampLbl">Stamp / DP Charge</span><span class="mono" id="pvStampDp">₹0.00</span></div>
+            <div class="cost-row"><span>Exch + SEBI + GST (18%)</span><span class="mono" id="pvExch">₹0.00</span></div>
+            <div class="cost-row"><span>Est. Slippage (0.1%)</span><span class="mono" id="pvSlip">₹0.00</span></div>
+            <div class="cost-row total"><span>Total Est. Charges</span><span class="mono" id="pvTotalCost">₹0.00 (0.00%)</span></div>
+            <div class="cost-row net"><span id="pvNetLbl">Total Cash Needed</span><span class="mono" id="pvNetVal">₹0.00</span></div>
+          </div>
+
+          <div id="ordFeedback" class="ord-feedback hidden"></div>
+
+          <button class="btn-submit buy" id="btnPlaceOrder">Place Virtual BUY Order</button>
+          <p class="ticket-note">
+            Saved in your browser (<code>localStorage</code>). Zero real money, zero broker connection.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: PORTFOLIO & LEDGER -->
+    <section class="tab-panel" id="tab-portfolio">
+      <div class="card">
+        <div class="card-head">
+          <h3>Open Virtual Positions</h3>
+          <div class="btn-group">
+            <button class="btn-outline" id="btnReset25k">Reset ₹25K</button>
+            <button class="btn-outline" id="btnReset50k">Reset ₹50K</button>
+            <button class="btn-outline" id="btnReset100k">Reset ₹1L</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Qty</th>
+                <th>Avg Buy (₹)</th>
+                <th>LTP (₹)</th>
+                <th>Market Value</th>
+                <th>Unrealized P&amp;L</th>
+                <th>Stop-Loss</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="positionsBody">
+              <tr><td colspan="8" class="empty-cell">No open positions yet. Place a virtual trade from the Terminal tab!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Auditable Trade Ledger (Exact INR Charges)</h3>
+          <button class="btn-outline" id="btnExportCsv">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (IST)</th>
+                <th>Side</th>
+                <th>Symbol</th>
+                <th>Qty</th>
+                <th>Price (₹)</th>
+                <th>Trade Value</th>
+                <th>Total Costs</th>
+                <th>Net Realized P&amp;L</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr><td colspan="9" class="empty-cell">No virtual trades executed yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIGNALS & SCREENER -->
+    <section class="tab-panel" id="tab-screener">
+      <div class="signal-cards">
+        <div class="card signal-hero">
+          <div class="sig-kicker">PRIMARY LOW-TURNOVER STRATEGY</div>
+          <h3>Dual-ETF 6M Momentum Signal</h3>
+          <div class="sig-winner mono" id="sigWinnerCard">—</div>
+          <div class="sig-compare">
+            <div class="sig-box">
+              <span>NIFTYBEES.NS (6M)</span>
+              <strong class="mono" id="sigNifty6m">—</strong>
+            </div>
+            <div class="sig-box">
+              <span>GOLDBEES.NS (6M)</span>
+              <strong class="mono" id="sigGold6m">—</strong>
+            </div>
+          </div>
+          <p class="sig-note">Check once per month. Switch only if the leader flips — only ~3–4 trades/year, slashing DP &amp; STT drag.</p>
+        </div>
+
+        <div class="card signal-hero">
+          <div class="sig-kicker">BROAD MARKET TREND FILTER</div>
+          <h3>Nifty 50 Regime (SMA200)</h3>
+          <div class="sig-winner mono" id="sigRegimeCard">—</div>
+          <div class="sig-compare">
+            <div class="sig-box">
+              <span>NIFTYBEES LTP</span>
+              <strong class="mono" id="sigNiftyLtp">—</strong>
+            </div>
+            <div class="sig-box">
+              <span>SMA(200) Level</span>
+              <strong class="mono" id="sigSma200">—</strong>
+            </div>
+          </div>
+          <p class="sig-note">In backtests, staying in liquid cash during <code>RISK-OFF</code> months cut max drawdown nearly in half (<code>−31% → −14.8%</code>).</p>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Nifty 30 Risk-Adjusted Momentum Screener</h3>
+          <div class="filter-group">
+            <label class="checkbox-row inline">
+              <input type="checkbox" id="chkQualifiedOnly" />
+              <span>Qualified Only (6M &gt; 0 &amp; Close &gt; SMA100)</span>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Symbol</th>
+                <th>Sector</th>
+                <th>LTP (₹)</th>
+                <th>Day %</th>
+                <th>1M %</th>
+                <th>6M %</th>
+                <th>Ann. Vol</th>
+                <th>RSI(14)</th>
+                <th>SMA100</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Trade</th>
+              </tr>
+            </thead>
+            <tbody id="screenerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 5-YR BACKTEST & COST LAB -->
+    <section class="tab-panel" id="tab-backtest">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>5-Year Equity Curves (₹50,000 Starting Capital)</h3>
+            <div class="sub-muted" id="btPeriodText">Net of 2026 Indian taxes, ₹15.34 DP charge &amp; 0.1% slippage per side</div>
+          </div>
+        </div>
+        <div class="chart-wrap-lg">
+          <canvas id="backtestChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Verified Strategy Comparison (Real NSE Historical Data)</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Final Equity (₹)</th>
+                <th>Net Return</th>
+                <th>Max Drawdown</th>
+                <th>Trades</th>
+                <th>Win Rate</th>
+                <th>Total Costs (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="backtestTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Interactive 2026 Indian Tax &amp; DP Drag Calculator</h3>
+          <span class="tag-cnc">WHY SMALL TRADES LOSE</span>
+        </div>
+        <div class="calc-grid">
+          <div>
+            <label>Position Size (₹): <strong class="mono" id="calcAmtLabel">₹5,000</strong></label>
+            <input type="range" id="calcSlider" min="100" max="100000" step="100" value="5000" class="slider" />
+            <div class="calc-presets">
+              <button class="q-btn calc-pre" data-amt="100">₹100</button>
+              <button class="q-btn calc-pre" data-amt="1000">₹1,000</button>
+              <button class="q-btn calc-pre" data-amt="5000">₹5,000</button>
+              <button class="q-btn calc-pre" data-amt="10000">₹10,000</button>
+              <button class="q-btn calc-pre" data-amt="25000">₹25,000</button>
+              <button class="q-btn calc-pre" data-amt="50000">₹50,000</button>
+              <button class="q-btn calc-pre" data-amt="100000">₹1,00,000</button>
+            </div>
+          </div>
+          <div class="calc-results">
+            <div class="calc-box">
+              <span>Round-Trip Delivery Cost</span>
+              <strong class="mono" id="calcDelRs">₹26.46</strong>
+              <small id="calcDelPct">0.53% breakeven hurdle</small>
+            </div>
+            <div class="calc-box">
+              <span>Fixed DP Charge (Sell)</span>
+              <strong class="mono">₹15.34</strong>
+              <small id="calcDpShare">58% of total cost</small>
+            </div>
+            <div class="calc-box">
+              <span>+ 0.1% Slippage Both Sides</span>
+              <strong class="mono" id="calcTotSlip">₹36.46</strong>
+              <small id="calcTotSlipPct">0.73% total hurdle</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HOW WE TRADE -->
+    <section class="tab-panel" id="tab-guide">
+      <div class="guide-grid">
+        <div class="card">
+          <h3>1. How This System Trades (4-Layer Pipeline)</h3>
+          <ol class="guide-list">
+            <li><strong>Automated Data Collection (GitHub Actions):</strong> Every weekday at <code>15:40 IST</code>, GitHub Actions fetches real NSE closes via <code>yfinance</code> and refreshes <code>site/data/market_data.json</code> automatically — ₹0 cost, zero API keys.</li>
+            <li><strong>Deterministic Signal Engine:</strong> No black-box LLM guessing prices! Simple rules compute Dual-ETF 6M momentum (<code>NIFTYBEES</code> vs <code>GOLDBEES</code>), <code>SMA200</code> market regime, and risk-adjusted Nifty 30 momentum leaders.</li>
+            <li><strong>Hard Risk Guard:</strong> Zero leverage, no martingale, max <code>25%</code> single-stock cap (override for broad ETFs), recommended stop-losses, and realistic 2026 Indian taxes + <code>₹15.34</code> DP charge + <code>0.1%</code> slippage baked into every fill.</li>
+            <li><strong>Human Approval Always:</strong> Every real trade (if you ever graduate to live trading via <a href="https://github.com/marketcalls/openalgo" target="_blank" rel="noopener">OpenAlgo</a>) requires explicit human approval.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>2. Key Realities From Our Research</h3>
+          <ul class="guide-list">
+            <li><strong>No open-source AI trading repo has verified live profit</strong> on NSE/BSE or US equities. Live LLM arenas (Alpha Arena 2025–2026) showed only ~42–43% profitable model-seasons due to overtrading.</li>
+            <li><strong>Turnover kills small Indian accounts:</strong> On our 5-year Nifty 30 backtest, <code>RSI(2) &lt; 10</code> executed 894 trades, burned <strong>₹46,024</strong> in costs on ₹50,000 capital, and lost <strong>−71.99%</strong>.</li>
+            <li><strong>Simple low-turnover wins net of costs:</strong> <code>Dual-ETF</code> placed just 17 trades in 5 years, beat <code>NIFTYBEES</code> buy-and-hold (<strong>+90.57% vs +57.16%</strong>), despite only a 35.3% win rate.</li>
+            <li><strong>₹100 warning:</strong> Fixed DP charges (~<code>₹15.34</code>) create a <strong>15.6% instant loss</strong> on a ₹100 round-trip delivery trade. Use <strong>₹25,000–₹1,00,000</strong> minimum if you ever go live.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>3. Graduation Checklist (Paper → Live in India)</h3>
+          <ul class="guide-list">
+            <li>✅ 60–90 trading days of uninterrupted paper trading with honest fills &amp; costs.</li>
+            <li>✅ Full understanding of <strong>SEBI's April 2026 retail algo rules</strong>: mandatory whitelisted <strong>Static IPv4</strong>, <strong>≤10 orders/sec</strong>, and fresh <strong>daily 2FA</strong> login.</li>
+            <li>✅ Use <strong>OpenAlgo (`v2.0.4.4`)</strong> in <strong>Analyzer Mode</strong> with a free broker API (<strong>Dhan Sandbox</strong> or <strong>FYERS Standard</strong> + <strong>Zerodha Personal</strong>).</li>
+            <li>✅ Full 12-section research report available in the <a href="https://github.com/kevinjosh10/paper-trade/blob/main/docs/indian_ai_trading_agent_research_report.md" target="_blank" rel="noopener">GitHub repository</a>.</li>
+          </ul>
+        </div>
+
+        <div class="card disclaimer-card">
+          <h3>Disclaimer</h3>
+          <p>
+            This website is strictly an <strong>educational paper-trading simulator and research dashboard</strong>. It executes zero real orders, connects to zero broker accounts, and does not constitute SEBI-registered investment advice. Past backtests (especially gold's 2024–2026 rally) do not guarantee future performance.
+          </p>
+          <a class="btn-outline mt-12 inline-block" href="https://github.com/kevinjosh10/paper-trade" target="_blank" rel="noopener">View Source on GitHub →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built for educational paper trading · Source: <a href="https://github.com/kevinjosh10/paper-trade" target="_blank" rel="noopener">kevinjosh10/paper-trade</a> · Auto-updated Mon–Fri 15:40 IST via GitHub Actions</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

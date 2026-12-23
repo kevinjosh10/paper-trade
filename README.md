@@ -1,5 +1,6 @@
 # paper-trade
 
+**Live Interactive Simulator:** **[https://kevinjosh10.github.io/paper-trade/](https://kevinjosh10.github.io/paper-trade/)**  
 **NSE Virtual Paper-Trading Terminal & Cost-Aware Backtesting Suite (INR ₹)**
 
 > **Strictly paper trading & research only.** Zero broker keys, zero live orders, zero real money risked. Every strategy is evaluated net of exact 2026 Indian statutory costs (STT, stamp duty, NSE exchange fees, SEBI fee, 18% GST, `₹15.34` DP charge per delivery sell, and `0.1%` slippage per side).

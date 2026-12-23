@@ -1,16 +1,30 @@
-name: Daily NSE Paper-Trading Signal
+name: Daily NSE Signal & Deploy Live Website
 
 on:
   schedule:
     # 10:10 UTC = 15:40 IST (Mon-Fri, right after NSE close)
     - cron: "10 10 * * 1-5"
+  push:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - "src/**"
+      - ".github/workflows/daily_signal.yml"
+    paths-ignore:
+      - "site/data/market_data.json"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  signal:
+  build_and_signal:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,17 +39,35 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate daily NSE signal
-        run: python src/daily_signal.py
-
-      - name: Commit updated signal report
+      - name: Generate daily signal & live website data
         run: |
-          if [ -n "$(git status --porcelain data/latest_signal.md)" ]; then
+          python src/daily_signal.py
+          python src/build_site_data.py
+
+      - name: Commit updated data files
+        run: |
+          if [ -n "$(git status --porcelain data/latest_signal.md site/data/market_data.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add data/latest_signal.md
-            git commit -m "chore: update daily NSE signal ($(date -u +%Y-%m-%d))"
+            git add data/latest_signal.md site/data/market_data.json
+            git commit -m "chore: refresh live NSE data & signal ($(date -u +%Y-%m-%d)) [skip ci]"
             git push
           else
-            echo "No changes to latest_signal.md"
+            echo "No data changes to commit"
           fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "site"
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build_and_signal
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
