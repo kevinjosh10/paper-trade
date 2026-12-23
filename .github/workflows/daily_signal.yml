@@ -8,10 +8,9 @@ on:
     branches: ["main"]
     paths:
       - "site/**"
+      - "!site/data/market_data.json"
       - "src/**"
       - ".github/workflows/daily_signal.yml"
-    paths-ignore:
-      - "site/data/market_data.json"
   workflow_dispatch:
 
 permissions:
