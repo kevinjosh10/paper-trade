@@ -1,0 +1,41 @@
+name: Daily NSE Paper-Trading Signal
+
+on:
+  schedule:
+    # 10:10 UTC = 15:40 IST (Mon-Fri, right after NSE close)
+    - cron: "10 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate daily NSE signal
+        run: python src/daily_signal.py
+
+      - name: Commit updated signal report
+        run: |
+          if [ -n "$(git status --porcelain data/latest_signal.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/latest_signal.md
+            git commit -m "chore: update daily NSE signal ($(date -u +%Y-%m-%d))"
+            git push
+          else
+            echo "No changes to latest_signal.md"
+          fi
