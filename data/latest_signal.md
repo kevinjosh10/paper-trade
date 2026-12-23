@@ -1,14 +1,14 @@
 # Daily NSE Paper-Trading Signal
 
-**Updated:** 2026-12-23 12:33 IST  
+**Updated:** 2026-12-23 22:43 IST  
 **Mode:** Paper Trading Only (zero live orders, zero broker keys)
 
 ## 1. Dual-ETF Signal (`NIFTYBEES` vs `GOLDBEES`)
 
 | ETF | Latest Close (₹) | 6M Return |
 |---|---:|---:|
-| `NIFTYBEES.NS` | ₹289.99 | +5.96% |
-| `GOLDBEES.NS` | ₹101.48 | -16.22% |
+| `NIFTYBEES.NS` | ₹290.38 | +6.11% |
+| `GOLDBEES.NS` | ₹101.66 | -16.07% |
 
 * **Active Dual-ETF Signal:** **HOLD `NIFTYBEES.NS`**
 * **Nifty 50 Regime (`NIFTYBEES` vs `SMA200` ₹273.12):** **`RISK-ON`**
@@ -19,8 +19,8 @@
 
 | Rank | Symbol | Close (₹) | 6M Return | Ann. Vol | Score |
 |---:|---|---:|---:|---:|---:|
-| 1 | `KOTAKBANK.NS` | ₹509.55 | +26.93% | 22.7% | 1.18 |
-| 2 | `ICICIBANK.NS` | ₹1,626.90 | +21.31% | 22.8% | 0.93 |
-| 3 | `HCLTECH.NS` | ₹1,423.80 | +28.36% | 34.2% | 0.83 |
-| 4 | `SUNPHARMA.NS` | ₹2,162.10 | +16.37% | 20.1% | 0.82 |
-| 5 | `TCS.NS` | ₹2,520.20 | +19.72% | 32.8% | 0.60 |
+| 1 | `KOTAKBANK.NS` | ₹510.60 | +27.19% | 22.7% | 1.20 |
+| 2 | `ICICIBANK.NS` | ₹1,632.10 | +21.70% | 22.8% | 0.95 |
+| 3 | `HCLTECH.NS` | ₹1,425.00 | +28.47% | 34.1% | 0.83 |
+| 4 | `SUNPHARMA.NS` | ₹2,154.00 | +15.93% | 20.1% | 0.79 |
+| 5 | `M&M.NS` | ₹3,504.60 | +15.60% | 26.2% | 0.60 |
