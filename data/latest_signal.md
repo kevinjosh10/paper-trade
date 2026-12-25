@@ -1,6 +1,6 @@
 # Daily NSE Paper-Trading Signal
 
-**Updated:** 2026-12-24 22:44 IST  
+**Updated:** 2026-12-25 22:43 IST  
 **Mode:** Paper Trading Only (zero live orders, zero broker keys)
 
 ## 1. Dual-ETF Signal (`NIFTYBEES` vs `GOLDBEES`)
